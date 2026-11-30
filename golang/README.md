@@ -8,6 +8,24 @@ Dagger module for Go project lifecycle: build, test, lint, format, vulnerability
 dagger call -m github.com/disaster37/dagger-library-go/golang@2.0.18 --src . ci export --path .
 ```
 
+## Checks
+
+Run validation locally (requires a Dagger engine):
+
+    dagger check            # run all checks
+    dagger check -l         # list checks
+
+golang: check-build, check-lint, check-test, check-vulncheck
+
+Each check defaults to the current directory as its source; override with `--src <path>` when
+calling the module directly. `dagger check` runs the same functions locally and in CI. Cloud
+Checks (Dagger Cloud, `dagger cloud checks on`) is a 1.0-beta feature and is not enabled in
+this repo (engine `v0.21.8`).
+
+Note: there is no `+build` pragma in Dagger — "build" is an ordinary function. The `check-build`
+check is a validation (a `// +check` function that compiles the project); the `build` function
+produces artifacts.
+
 ## Functions
 
 ### `New` — Initialize

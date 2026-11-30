@@ -36,7 +36,7 @@ type Helm struct {
 
 func New(
 	// The helm source
-	// +required
+	// +defaultPath="."
 	src *dagger.Directory,
 
 	// base helm container

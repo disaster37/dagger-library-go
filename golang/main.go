@@ -68,8 +68,9 @@ func New(
 	// The golang version to use when no go.mod
 	// +optional
 	version string,
-	// a path to a directory containing the source code
-	// +required
+	// a path to a directory containing the source code.
+	// Defaults to the current directory so `dagger check` runs without arguments.
+	// +defaultPath="."
 	src *dagger.Directory,
 ) (*Golang, error) {
 	expectedVersion, err := inspectModVersion(context.Background(), src)
