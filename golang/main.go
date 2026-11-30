@@ -69,7 +69,7 @@ func New(
 	// +optional
 	version string,
 	// a path to a directory containing the source code.
-	// Defaults to the current directory so `dagger check` runs without arguments.
+	// Defaults to the module's source directory so `dagger check` runs without arguments.
 	// +defaultPath="."
 	src *dagger.Directory,
 ) (*Golang, error) {
