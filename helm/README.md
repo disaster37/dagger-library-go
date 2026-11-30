@@ -17,14 +17,18 @@ Run validation locally (requires a Dagger engine):
 
 helm: check-lint
 
-Each check defaults to the current directory as its source; override with `--src <path>` when
-calling the module directly. `dagger check` runs the same functions locally and in CI. Cloud
-Checks (Dagger Cloud, `dagger cloud checks on`) is a 1.0-beta feature and is not enabled in
-this repo (engine `v0.21.8`).
+Each check validates the module's own source directory by default, so run `dagger check` from
+inside the module directory to validate the module itself. To validate an external chart,
+call the check directly with an explicit source directory (note `dagger check` takes no
+constructor arguments):
 
-Note: there is no `+build` pragma in Dagger — "build" is an ordinary function. The `check-build`
-check is a validation (a `// +check` function that compiles the project); the `build` function
-produces artifacts.
+    dagger call -m github.com/disaster37/dagger-library-go/helm@2.0.18 --src /path/to/chart check-lint
+
+Cloud Checks (Dagger Cloud, `dagger cloud checks on`) is a 1.0-beta feature and is not enabled
+in this repo (engine `v0.21.8`).
+
+Note: `check-lint` is a validation (a `// +check` function) that fails the check when `helm lint`
+reports errors. The regular `lint` function returns the lint output as a string instead.
 
 ## Functions
 
@@ -32,7 +36,7 @@ produces artifacts.
 
 | Arg | Required | Default | Description |
 |-----|----------|---------|-------------|
-| `src` | yes | — | Helm chart source directory |
+| `src` | no | `.` (module directory) | Helm chart source directory |
 | `baseHelmContainer` | no | `alpine/helm:3.14.3` | Custom container with `helm` |
 | `baseGeneratorContainer` | no | `readme-generator-for-helm:0.0.3` | Custom container with `readme-generator` |
 | `baseYqContainer` | no | `mikefarah/yq:4.35.2` | Custom container with `yq` |

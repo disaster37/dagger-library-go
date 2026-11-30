@@ -434,12 +434,7 @@ func (g *Golang) Vulncheck(ctx context.Context) (string, error) {
 
 	ctr := g.Container
 	if _, err := ctr.WithExec([]string{"govulncheck", "--version"}).Sync(ctx); err != nil {
-		tag, err := dag.Github().GetLatestRelease("golang/vuln").Tag(ctx)
-		if err != nil {
-			return "", err
-		}
-
-		ctr = ctr.WithExec([]string{"go", "install", "golang.org/x/vuln/cmd/govulncheck@" + tag})
+		ctr = ctr.WithExec([]string{"go", "install", "golang.org/x/vuln/cmd/govulncheck@latest"})
 	}
 
 	if g.Private != nil {
@@ -458,25 +453,8 @@ func (g *Golang) Lint(
 
 	ctr := g.Container
 	if _, err := ctr.WithExec([]string{"golangci-lint", "version"}).Sync(ctx); err != nil {
-		tag, err := dag.Github().GetLatestRelease("golangci/golangci-lint").Tag(ctx)
-		if err != nil {
-			return "", err
-		}
-
 		// Install using the recommended approach: https://golangci-lint.run/welcome/install/
-		cmd := []string{
-			"curl",
-			"-sSfL",
-			"https://raw.githubusercontent.com/golangci/golangci-lint/main/install.sh",
-			"|",
-			"sh",
-			"-s",
-			"--",
-			"-b",
-			"$(go env GOPATH)/bin",
-			tag,
-		}
-		ctr = ctr.WithExec([]string{"bash", "-c", strings.Join(cmd, " ")})
+		ctr = ctr.WithExec([]string{"bash", "-c", "curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/main/install.sh | sh -s -- -b $(go env GOPATH)/bin"})
 	}
 
 	cmd := []string{
