@@ -1,6 +1,6 @@
 package pipeline
 
-import "github.com/disaster37/dagger-library-go/lib/v2/ci"
+import "github.com/disaster37/dagger-library-go/lib/v3/ci"
 
 // PipelineSpec is a CI-agnostic description of a release/CI pipeline.
 type PipelineSpec struct {
@@ -32,7 +32,7 @@ type Triggers struct {
 	Release     bool // default false (GitHub only)
 }
 
-// Job describes the `dagger call` invocation.
+// Job describes the `dagger api call` invocation.
 type Job struct {
 	Function     string              // e.g. "ci", "release" (required)
 	Args         []string            // ordered flags

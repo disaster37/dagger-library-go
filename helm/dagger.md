@@ -12,30 +12,30 @@ This module provides CI/CD functions for Helm charts:
 
 **Full pipeline (lint, generate doc, generate schema) when no need auth on dependency repository**
 ```bash
-dagger call -m 'github.com/disaster37/dagger-library-go/helm@2.0.18' --src . ci --verison 0.0.1 export --path .
+dagger api call -m 'github.com/disaster37/dagger-library-go/helm@3.0.0' --src . ci --verison 0.0.1 export --path .
 ```
 
 **Full pipeline (lint, generate doc, generate schema)  when required auth on dependency repository**
 ```bash
-dagger call -m 'github.com/disaster37/dagger-library-go/helm@2.0.18' --src . with-extra-chart-repository --name my-repo --url 'oci://my-repo.local.domain' --username 'env:user' --password 'env:password' ci --verison 0.0.1 export --path .
+dagger api call -m 'github.com/disaster37/dagger-library-go/helm@3.0.0' --src . with-extra-chart-repository --name my-repo --url 'oci://my-repo.local.domain' --username 'env:user' --password 'env:password' ci --verison 0.0.1 export --path .
 ```
 
 **Lint only (without auth on dependency repository)**
 ```bash
-dagger call -m 'github.com/disaster37/dagger-library-go/helm@2.0.18' --src . lint
+dagger api call -m 'github.com/disaster37/dagger-library-go/helm@3.0.0' --src . lint
 ```
 
 **Lint only (with auth on dependency repository)**
 ```bash
-dagger call -m 'github.com/disaster37/dagger-library-go/helm@2.0.18' --src . with-extra-chart-repository --name my-repo --url 'oci://my-repo.local.domain' --username 'env:user' --password 'env:password' lint
+dagger api call -m 'github.com/disaster37/dagger-library-go/helm@3.0.0' --src . with-extra-chart-repository --name my-repo --url 'oci://my-repo.local.domain' --username 'env:user' --password 'env:password' lint
 ```
 
 **Generate parameters on README.md**
 ```bash
-dagger call -m 'github.com/disaster37/dagger-library-go/helm@2.0.18' --src . generate-documentation export --path .
+dagger api call -m 'github.com/disaster37/dagger-library-go/helm@3.0.0' --src . generate-documentation export --path .
 ```
 
 **Generate shema validation**
 ```bash
-dagger call -m 'github.com/disaster37/dagger-library-go/helm@2.0.18' --src . generate-schema export --path .
+dagger api call -m 'github.com/disaster37/dagger-library-go/helm@3.0.0' --src . generate-schema export --path .
 ```

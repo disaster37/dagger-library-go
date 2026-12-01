@@ -47,7 +47,7 @@ func filterMinimalArgs(args []string) []string {
 
 func buildLocalCmdWithArgs(spec PipelineSpec, customArgs []string) string {
 	var parts []string
-	parts = append(parts, "dagger", "call", "-m", shellQuote(spec.ModuleRef))
+	parts = append(parts, "dagger", "api", "call", "-m", shellQuote(spec.ModuleRef))
 	if spec.SrcDir != "" {
 		parts = append(parts, "--src", shellQuote(spec.SrcDir))
 	}

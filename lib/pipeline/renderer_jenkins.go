@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/disaster37/dagger-library-go/lib/v2/ci"
+	"github.com/disaster37/dagger-library-go/lib/v3/ci"
 )
 
 // JenkinsRenderer produces Jenkins declarative pipeline Groovy.
@@ -74,7 +74,7 @@ func (r *JenkinsRenderer) Render(spec PipelineSpec) (map[string]string, error) {
 	if spec.SrcDir != "" {
 		srcPrefix = fmt.Sprintf("--src %s ", shellQuote(spec.SrcDir))
 	}
-	fullCmd := fmt.Sprintf("dagger call -m %s %s%s %s", shellQuote(spec.ModuleRef), srcPrefix, shellQuote(spec.Job.Function), strings.Join(safeArgs, " "))
+	fullCmd := fmt.Sprintf("dagger api call -m %s %s%s %s", shellQuote(spec.ModuleRef), srcPrefix, shellQuote(spec.Job.Function), strings.Join(safeArgs, " "))
 	if !spec.NoExport {
 		fullCmd += " export --path ."
 	}
@@ -87,7 +87,7 @@ func (r *JenkinsRenderer) Render(spec PipelineSpec) (map[string]string, error) {
 		if spec.SrcDir != "" {
 			kubeSrcPrefix = fmt.Sprintf("--src %s ", spec.SrcDir)
 		}
-		kubeCmd = fmt.Sprintf("dagger call -m '%s' %s%s %s", spec.ModuleRef, kubeSrcPrefix, spec.Job.Function, strings.Join(args, " "))
+		kubeCmd = fmt.Sprintf("dagger api call -m '%s' %s%s %s", spec.ModuleRef, kubeSrcPrefix, spec.Job.Function, strings.Join(args, " "))
 		if !spec.NoExport {
 			kubeCmd += " export --path ."
 		}

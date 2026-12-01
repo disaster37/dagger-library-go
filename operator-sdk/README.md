@@ -31,11 +31,11 @@ Generates a CI pipeline file for GitHub Actions, Jenkins, or GitLab CI.
 
 ```bash
 # Generate GitHub Actions workflow
-dagger call -m dagger/operator-sdk generate-ci --ci github --registry ghcr.io --repository myorg/myoperator export --path .
+dagger api call -m dagger/operator-sdk generate-ci --ci github --registry ghcr.io --repository myorg/myoperator export --path .
 
 # Generate Jenkins pipeline
-dagger call -m dagger/operator-sdk generate-ci --ci jenkins --registry ghcr.io --repository myorg/myoperator --registry-credential my-creds --git-token-credential my-token export --path .
+dagger api call -m dagger/operator-sdk generate-ci --ci jenkins --registry ghcr.io --repository myorg/myoperator --registry-credential my-creds --git-token-credential my-token export --path .
 
 # Generate GitLab CI pipeline
-dagger call -m dagger/operator-sdk generate-ci --ci gitlab --registry ghcr.io --repository myorg/myoperator --registry-username-var REGISTRY_USER --registry-password-var REGISTRY_PASS --git-token-var GIT_TOKEN export --path .
+dagger api call -m dagger/operator-sdk generate-ci --ci gitlab --registry ghcr.io --repository myorg/myoperator --registry-username-var REGISTRY_USER --registry-password-var REGISTRY_PASS --git-token-var GIT_TOKEN export --path .
 ```

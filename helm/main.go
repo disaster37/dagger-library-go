@@ -21,7 +21,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/disaster37/dagger-library-go/lib/v2/helper"
+	"github.com/disaster37/dagger-library-go/lib/v3/helper"
 )
 
 const sourceDirectory = "/source"
@@ -35,9 +35,16 @@ type Helm struct {
 }
 
 func New(
-	// The helm source
-	// +required
+	// The helm source.
+	// When omitted, the caller's workspace is used, so `dagger check` runs
+	// against the chart without arguments.
+	// +optional
 	src *dagger.Directory,
+
+	// The caller's workspace, auto-populated by `dagger check` and other
+	// workspace commands. Used as the source when no explicit `src` is given.
+	// +optional
+	workspace *dagger.Workspace,
 
 	// base helm container
 	// It need contain helm
@@ -54,6 +61,14 @@ func New(
 	// +optional
 	baseYqContainer *dagger.Container,
 ) *Helm {
+	if src == nil {
+		if workspace != nil {
+			src = workspace.Directory(".")
+		} else {
+			src = dag.Directory()
+		}
+	}
+
 	helm := &Helm{
 		Src: src,
 	}

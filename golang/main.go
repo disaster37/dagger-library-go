@@ -13,7 +13,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/disaster37/dagger-library-go/lib/v2/helper"
+	"github.com/disaster37/dagger-library-go/lib/v3/helper"
 	"golang.org/x/mod/modfile"
 )
 
@@ -68,10 +68,23 @@ func New(
 	// The golang version to use when no go.mod
 	// +optional
 	version string,
-	// a path to a directory containing the source code
-	// +required
+	// a path to a directory containing the source code.
+	// When omitted, the caller's workspace is used, so `dagger check` runs
+	// against the project without arguments.
+	// +optional
 	src *dagger.Directory,
+	// The caller's workspace, auto-populated by `dagger check` and other
+	// workspace commands. Used as the source when no explicit `src` is given.
+	// +optional
+	workspace *dagger.Workspace,
 ) (*Golang, error) {
+	if src == nil {
+		if workspace == nil {
+			return nil, fmt.Errorf("no source directory: pass --src or run from a Dagger workspace")
+		}
+		src = workspace.Directory(".")
+	}
+
 	expectedVersion, err := inspectModVersion(context.Background(), src)
 	if err != nil {
 		if version != "" {
@@ -312,7 +325,13 @@ func (g *Golang) Test(
 
 	if withGotestsum {
 		if _, err := ctr.WithExec([]string{"gotestsum", "--version"}).Sync(ctx); err != nil {
-			ctr = ctr.WithExec(helper.ForgeCommand("go install gotest.tools/gotestsum@latest"))
+			// Pin to the latest release when the github module is reachable;
+			// fall back to @latest so `go test` still works without network access.
+			version := "latest"
+			if tag, err := dag.Github().GetLatestRelease("gotestyourself/gotestsum").Tag(ctx); err == nil {
+				version = tag
+			}
+			ctr = ctr.WithExec(helper.ForgeCommand("go install gotest.tools/gotestsum@" + version))
 		}
 		cmd = []string{"gotestsum", "--format", "testname", "--"}
 	} else {
@@ -356,6 +375,10 @@ func (g *Golang) DebugTest(
 
 	ctr := g.Container
 
+	// NOTE: these debugger companion tools are installed unpinned (@latest).
+	// Pinning each via the github release API is impractical (15+ tools with
+	// inconsistent release conventions). This is a known supply-chain risk that
+	// should be revisited if these tools are ever needed in a hardened path.
 	if _, err := ctr.WithExec([]string{"dlv", "version"}).Sync(ctx); err != nil {
 		ctr = ctr.
 			WithExec(helper.ForgeScript(`
@@ -462,20 +485,9 @@ func (g *Golang) Lint(
 			return "", err
 		}
 
-		// Install using the recommended approach: https://golangci-lint.run/welcome/install/
-		cmd := []string{
-			"curl",
-			"-sSfL",
-			"https://raw.githubusercontent.com/golangci/golangci-lint/main/install.sh",
-			"|",
-			"sh",
-			"-s",
-			"--",
-			"-b",
-			"$(go env GOPATH)/bin",
-			tag,
-		}
-		ctr = ctr.WithExec([]string{"bash", "-c", strings.Join(cmd, " ")})
+		// Install the pinned release using the recommended approach:
+		// https://golangci-lint.run/welcome/install/
+		ctr = ctr.WithExec([]string{"bash", "-c", fmt.Sprintf("curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/%s/install.sh | sh -s -- -b $(go env GOPATH)/bin %s", tag, tag)})
 	}
 
 	cmd := []string{

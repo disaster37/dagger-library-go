@@ -8,11 +8,11 @@ type envDecl struct {
 	Binding Binding
 }
 
-// assembleShellCommand builds the `dagger call -m <ref> [--src <dir>] <function> <args...>` shell string
+// assembleShellCommand builds the `dagger api call -m <ref> [--src <dir>] <function> <args...>` shell string
 // with {{placeholder}} replaced by $ENV_VAR references. Used by RenderDaggerMd.
 func assembleShellCommand(spec PipelineSpec) (cmd string, envDecls []envDecl, err error) {
 	var parts []string
-	parts = append(parts, "dagger", "call", "-m", shellQuote(spec.ModuleRef))
+	parts = append(parts, "dagger", "api", "call", "-m", shellQuote(spec.ModuleRef))
 	if spec.SrcDir != "" {
 		parts = append(parts, "--src", shellQuote(spec.SrcDir))
 	}

@@ -1,0 +1,7 @@
+name = "git-module"
+engineVersion = "v0.21.8"
+include = ["../lib"]
+disableDefaultFunctionCaching = true
+
+[runtime]
+source = "go"

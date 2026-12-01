@@ -1,0 +1,6 @@
+name = "codecov"
+engineVersion = "v0.21.8"
+disableDefaultFunctionCaching = true
+
+[runtime]
+source = "go"

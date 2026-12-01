@@ -17,7 +17,6 @@ package main
 import (
 	"context"
 	"dagger/image/internal/dagger"
-	"fmt"
 
 	"emperror.dev/errors"
 )
@@ -120,7 +119,7 @@ func (m *Image) Build(
 	}
 
 	for _, directory := range withDirectories {
-		source = source.WithDirectory(fmt.Sprintf("%s", directory), directory)
+		source = source.WithDirectory(".", directory)
 	}
 
 	return &ImageBuild{
