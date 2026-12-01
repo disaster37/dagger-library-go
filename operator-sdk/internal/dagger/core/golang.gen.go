@@ -46,17 +46,17 @@ type GolangBenchOpts struct {
 	//
 	//
 	// Default: true
-	Memory bool // golang (../../../../golang/main.go:422:2)
+	Memory bool // golang (../../../../golang/main.go:432:2)
 	//
 	// the time.Duration each benchmark should run for
 	//
 	//
 	// Default: "5s"
-	Time string // golang (../../../../golang/main.go:426:2)
+	Time string // golang (../../../../golang/main.go:436:2)
 }
 
 // Execute benchmarks defined within the target project, excludes all other tests
-func (r *Golang) Bench(ctx context.Context, opts ...GolangBenchOpts) (string, error) { // golang (../../../../golang/main.go:417:1)
+func (r *Golang) Bench(ctx context.Context, opts ...GolangBenchOpts) (string, error) { // golang (../../../../golang/main.go:427:1)
 	if r.bench != nil {
 		return *r.bench, nil
 	}
@@ -247,12 +247,12 @@ type GolangDebugTestOpts struct {
 	//
 	// run select tests only, defined using a regex
 	//
-	Run string // golang (../../../../golang/main.go:367:2)
+	Run string // golang (../../../../golang/main.go:373:2)
 }
 
 // Execute tests defined within the target project, ignores benchmarks by default
 // Debug test with dlv
-func (r *Golang) DebugTest(opts ...GolangDebugTestOpts) *Service { // golang (../../../../golang/main.go:363:1)
+func (r *Golang) DebugTest(opts ...GolangDebugTestOpts) *Service { // golang (../../../../golang/main.go:369:1)
 	q := r.query.Select("debugTest")
 	for i := len(opts) - 1; i >= 0; i-- {
 		// `run` optional argument
@@ -268,7 +268,7 @@ func (r *Golang) DebugTest(opts ...GolangDebugTestOpts) *Service { // golang (..
 
 // Format the source code within a target project using gofumpt. Formatted code must be
 // copied back onto the host.`
-func (r *Golang) Format() *Directory { // golang (../../../../golang/main.go:489:1)
+func (r *Golang) Format() *Directory { // golang (../../../../golang/main.go:510:1)
 	q := r.query.Select("format")
 
 	return &Directory{
@@ -474,7 +474,7 @@ func (r *Golang) UnmarshalJSON(bs []byte) error {
 }
 
 // Lint the target project using golangci-lint
-func (r *Golang) Lint(ctx context.Context) (string, error) { // golang (../../../../golang/main.go:462:1)
+func (r *Golang) Lint(ctx context.Context) (string, error) { // golang (../../../../golang/main.go:477:1)
 	if r.lint != nil {
 		return *r.lint, nil
 	}
@@ -564,7 +564,7 @@ func (r *Golang) Test(opts ...GolangTestOpts) *File { // golang (../../../../gol
 }
 
 // Scans the target project for vulnerabilities using govulncheck
-func (r *Golang) Vulncheck(ctx context.Context) (string, error) { // golang (../../../../golang/main.go:442:1)
+func (r *Golang) Vulncheck(ctx context.Context) (string, error) { // golang (../../../../golang/main.go:452:1)
 	if r.vulncheck != nil {
 		return *r.vulncheck, nil
 	}
@@ -606,7 +606,7 @@ func (r *Golang) WithPrivateLoad(cfg *File, modules []string) *Golang { // golan
 }
 
 // WithSource permit to update the current source on sdk container
-func (r *Golang) WithSource(src *Directory) *Golang { // golang (../../../../golang/main.go:506:1)
+func (r *Golang) WithSource(src *Directory) *Golang { // golang (../../../../golang/main.go:527:1)
 	assertNotNil("src", src)
 	q := r.query.Select("withSource")
 	q = q.Arg("src", src)

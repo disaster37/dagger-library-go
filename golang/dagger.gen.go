@@ -645,9 +645,9 @@ func invoke(ctx context.Context, parentJSON []byte, parentName string, fnName st
 						dag.Function("Bench",
 							dag.TypeDef().WithKind(dagger.TypeDefKindStringKind)).
 							WithDescription("Execute benchmarks defined within the target project, excludes all other tests").
-							WithSourceMap(dag.SourceMap("main.go", 417, 1)).
-							WithArg("memory", dag.TypeDef().WithKind(dagger.TypeDefKindBooleanKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "print memory allocation statistics for benchmarks", SourceMap: dag.SourceMap("main.go", 422, 2), DefaultValue: dagger.JSON("true")}).
-							WithArg("time", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "the time.Duration each benchmark should run for", SourceMap: dag.SourceMap("main.go", 426, 2), DefaultValue: dagger.JSON("\"5s\"")})).
+							WithSourceMap(dag.SourceMap("main.go", 427, 1)).
+							WithArg("memory", dag.TypeDef().WithKind(dagger.TypeDefKindBooleanKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "print memory allocation statistics for benchmarks", SourceMap: dag.SourceMap("main.go", 432, 2), DefaultValue: dagger.JSON("true")}).
+							WithArg("time", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "the time.Duration each benchmark should run for", SourceMap: dag.SourceMap("main.go", 436, 2), DefaultValue: dagger.JSON("\"5s\"")})).
 					WithFunction(
 						dag.Function("Build",
 							dag.TypeDef().WithObject("Directory")).
@@ -696,13 +696,13 @@ func invoke(ctx context.Context, parentJSON []byte, parentName string, fnName st
 						dag.Function("DebugTest",
 							dag.TypeDef().WithObject("Service")).
 							WithDescription("Execute tests defined within the target project, ignores benchmarks by default\nDebug test with dlv").
-							WithSourceMap(dag.SourceMap("main.go", 363, 1)).
-							WithArg("run", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "run select tests only, defined using a regex", SourceMap: dag.SourceMap("main.go", 367, 2)})).
+							WithSourceMap(dag.SourceMap("main.go", 369, 1)).
+							WithArg("run", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "run select tests only, defined using a regex", SourceMap: dag.SourceMap("main.go", 373, 2)})).
 					WithFunction(
 						dag.Function("Format",
 							dag.TypeDef().WithObject("Directory")).
 							WithDescription("Format the source code within a target project using gofumpt. Formatted code must be\ncopied back onto the host.`").
-							WithSourceMap(dag.SourceMap("main.go", 489, 1))).
+							WithSourceMap(dag.SourceMap("main.go", 510, 1))).
 					WithFunction(
 						dag.Function("GenerateCi",
 							dag.TypeDef().WithObject("Directory")).
@@ -732,7 +732,7 @@ func invoke(ctx context.Context, parentJSON []byte, parentName string, fnName st
 						dag.Function("Lint",
 							dag.TypeDef().WithKind(dagger.TypeDefKindStringKind)).
 							WithDescription("Lint the target project using golangci-lint").
-							WithSourceMap(dag.SourceMap("main.go", 462, 1))).
+							WithSourceMap(dag.SourceMap("main.go", 477, 1))).
 					WithFunction(
 						dag.Function("ModVersion",
 							dag.TypeDef().WithKind(dagger.TypeDefKindStringKind)).
@@ -753,7 +753,7 @@ func invoke(ctx context.Context, parentJSON []byte, parentName string, fnName st
 						dag.Function("Vulncheck",
 							dag.TypeDef().WithKind(dagger.TypeDefKindStringKind)).
 							WithDescription("Scans the target project for vulnerabilities using govulncheck").
-							WithSourceMap(dag.SourceMap("main.go", 442, 1))).
+							WithSourceMap(dag.SourceMap("main.go", 452, 1))).
 					WithFunction(
 						dag.Function("WithPrivate",
 							dag.TypeDef().WithObject("Golang")).
@@ -774,8 +774,8 @@ func invoke(ctx context.Context, parentJSON []byte, parentName string, fnName st
 						dag.Function("WithSource",
 							dag.TypeDef().WithObject("Golang")).
 							WithDescription("WithSource permit to update the current source on sdk container").
-							WithSourceMap(dag.SourceMap("main.go", 506, 1)).
-							WithArg("src", dag.TypeDef().WithObject("Directory"), dagger.FunctionWithArgOpts{Description: "The source directory", SourceMap: dag.SourceMap("main.go", 509, 2)})).
+							WithSourceMap(dag.SourceMap("main.go", 527, 1)).
+							WithArg("src", dag.TypeDef().WithObject("Directory"), dagger.FunctionWithArgOpts{Description: "The source directory", SourceMap: dag.SourceMap("main.go", 530, 2)})).
 					WithField("Container", dag.TypeDef().WithObject("Container"), dagger.TypeDefWithFieldOpts{Description: "Base is the image used by all golang dagger functions, defaults to the bookworm base image", SourceMap: dag.SourceMap("main.go", 43, 2)}).
 					WithConstructor(
 						dag.Function("New",

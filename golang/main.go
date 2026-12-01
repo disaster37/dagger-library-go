@@ -325,7 +325,13 @@ func (g *Golang) Test(
 
 	if withGotestsum {
 		if _, err := ctr.WithExec([]string{"gotestsum", "--version"}).Sync(ctx); err != nil {
-			ctr = ctr.WithExec(helper.ForgeCommand("go install gotest.tools/gotestsum@latest"))
+			// Pin to the latest release when the github module is reachable;
+			// fall back to @latest so `go test` still works without network access.
+			version := "latest"
+			if tag, err := dag.Github().GetLatestRelease("gotestyourself/gotestsum").Tag(ctx); err == nil {
+				version = tag
+			}
+			ctr = ctr.WithExec(helper.ForgeCommand("go install gotest.tools/gotestsum@" + version))
 		}
 		cmd = []string{"gotestsum", "--format", "testname", "--"}
 	} else {
@@ -369,6 +375,10 @@ func (g *Golang) DebugTest(
 
 	ctr := g.Container
 
+	// NOTE: these debugger companion tools are installed unpinned (@latest).
+	// Pinning each via the github release API is impractical (15+ tools with
+	// inconsistent release conventions). This is a known supply-chain risk that
+	// should be revisited if these tools are ever needed in a hardened path.
 	if _, err := ctr.WithExec([]string{"dlv", "version"}).Sync(ctx); err != nil {
 		ctr = ctr.
 			WithExec(helper.ForgeScript(`
@@ -446,7 +456,12 @@ func (g *Golang) Vulncheck(ctx context.Context) (string, error) {
 
 	ctr := g.Container
 	if _, err := ctr.WithExec([]string{"govulncheck", "--version"}).Sync(ctx); err != nil {
-		ctr = ctr.WithExec([]string{"go", "install", "golang.org/x/vuln/cmd/govulncheck@latest"})
+		tag, err := dag.Github().GetLatestRelease("golang/vuln").Tag(ctx)
+		if err != nil {
+			return "", err
+		}
+
+		ctr = ctr.WithExec([]string{"go", "install", "golang.org/x/vuln/cmd/govulncheck@" + tag})
 	}
 
 	if g.Private != nil {
@@ -465,8 +480,14 @@ func (g *Golang) Lint(
 
 	ctr := g.Container
 	if _, err := ctr.WithExec([]string{"golangci-lint", "version"}).Sync(ctx); err != nil {
-		// Install using the recommended approach: https://golangci-lint.run/welcome/install/
-		ctr = ctr.WithExec([]string{"bash", "-c", "curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/main/install.sh | sh -s -- -b $(go env GOPATH)/bin"})
+		tag, err := dag.Github().GetLatestRelease("golangci/golangci-lint").Tag(ctx)
+		if err != nil {
+			return "", err
+		}
+
+		// Install the pinned release using the recommended approach:
+		// https://golangci-lint.run/welcome/install/
+		ctr = ctr.WithExec([]string{"bash", "-c", fmt.Sprintf("curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/%s/install.sh | sh -s -- -b $(go env GOPATH)/bin %s", tag, tag)})
 	}
 
 	cmd := []string{
