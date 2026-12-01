@@ -1,0 +1,11 @@
+name = "helm"
+engineVersion = "v0.21.8"
+include = ["../lib", "../git-module"]
+disableDefaultFunctionCaching = true
+
+[runtime]
+source = "go"
+
+[[dependencies]]
+name = "git-module"
+source = "../git-module"

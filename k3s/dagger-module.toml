@@ -1,0 +1,6 @@
+name = "k3s"
+engineVersion = "v0.21.8"
+disableDefaultFunctionCaching = true
+
+[runtime]
+source = "go"

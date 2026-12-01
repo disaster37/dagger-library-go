@@ -1,0 +1,35 @@
+[modules.dagger-go-sdk]
+source = "github.com/dagger/go-sdk"
+
+[sdks.go]
+module = "dagger-go-sdk"
+
+[sdks.go.scopes.git-module]
+is-module = true
+
+[sdks.go.scopes.golang]
+clients = ["github.com/jedevc/daggerverse/github@b2b06917e338519a04404347a105a7c3bb316472", "github.com/purpleclay/daggerverse/netrc@3893340aa32e2140d6181124740f0a0a23e59588"]
+is-module = true
+
+[sdks.go.scopes.helm]
+clients = ["./git-module"]
+is-module = true
+
+[sdks.go.scopes.image]
+is-module = true
+
+[sdks.go.scopes.k3s]
+is-module = true
+
+[sdks.go.scopes.kwok]
+is-module = true
+
+[sdks.go.scopes.codecov]
+is-module = true
+
+[sdks.go.scopes.test]
+is-module = true
+
+[sdks.go.scopes.operator-sdk]
+clients = ["github.com/shykes/daggerverse/docker@f82c283510bac0399451dff7ffbec0274bfc3bd4", "github.com/jedevc/daggerverse/github@b2b06917e338519a04404347a105a7c3bb316472", "./golang", "./k3s", "github.com/aweris/daggerverse/kind@3f551863c75b6bbd7f78f64c6a51fd677b73277e"]
+is-module = true
