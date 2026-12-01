@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/disaster37/dagger-library-go/lib/v2/ci"
+	"github.com/disaster37/dagger-library-go/lib/v3/ci"
 	"gopkg.in/yaml.v3"
 )
 
@@ -67,7 +67,7 @@ func (r *GitHubRenderer) Render(spec PipelineSpec) (map[string]string, error) {
 	if spec.SrcDir != "" {
 		srcPrefix = fmt.Sprintf("--src %s ", shellQuote(spec.SrcDir))
 	}
-	fullCmd := fmt.Sprintf("dagger call -m %s %s%s %s", shellQuote(spec.ModuleRef), srcPrefix, shellQuote(spec.Job.Function), strings.Join(safeArgs, " "))
+	fullCmd := fmt.Sprintf("dagger api call -m %s %s%s %s", shellQuote(spec.ModuleRef), srcPrefix, shellQuote(spec.Job.Function), strings.Join(safeArgs, " "))
 	if !spec.NoExport {
 		fullCmd += " export --path ."
 	}

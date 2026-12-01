@@ -5,27 +5,26 @@ Dagger module for Go project lifecycle: build, test, lint, format, vulnerability
 ## Quick start
 
 ```bash
-dagger call -m github.com/disaster37/dagger-library-go/golang@2.0.18 --src . ci export --path .
+dagger api call -m github.com/disaster37/dagger-library-go/golang@3.0.0 --src . ci export --path .
 ```
 
 ## Checks
 
 Run validation locally (requires a Dagger engine):
 
-    dagger check            # run all checks
+    dagger check            # run all checks against the current workspace
     dagger check -l         # list checks
 
 golang: check-build, check-lint, check-test, check-vulncheck
 
-Each check validates the module's own source directory by default, so run `dagger check` from
-inside the module directory to validate the module itself. To validate an external project,
-call the check directly with an explicit source directory (note `dagger check` takes no
-constructor arguments):
+Checks run against the workspace they are invoked from, so run `dagger check` from the root of
+the Go project you want to validate. To validate a different project, pass an explicit source
+directory (note `dagger check` takes no constructor arguments):
 
-    dagger call -m github.com/disaster37/dagger-library-go/golang@2.0.18 --src /path/to/project check-build
+    dagger api call -m github.com/disaster37/dagger-library-go/golang@3.0.0 --src /path/to/project check-build
 
 Cloud Checks (Dagger Cloud, `dagger cloud checks on`) is a 1.0-beta feature and is not enabled
-in this repo (engine `v0.21.8`).
+in this repo.
 
 Note: there is no `+build` pragma in Dagger — "build" is an ordinary function. The `check-build`
 check is a validation (a `// +check` function that compiles the project); the `build` function
@@ -39,7 +38,8 @@ produces artifacts.
 |-----|----------|---------|-------------|
 | `base` | no | auto (from go.mod) | Custom Go container |
 | `version` | no | auto | Go version when no go.mod |
-| `src` | no | `.` (module directory) | Source directory |
+| `src` | no | caller workspace | Source directory |
+| `workspace` | no | auto (current workspace) | Workspace to operate on; used when `src` is omitted |
 
 ### `Ci` — Full CI pipeline
 
@@ -74,11 +74,11 @@ Generates a CI pipeline file for GitHub Actions, Jenkins, or GitLab CI.
 
 ```bash
 # Generate GitHub Actions workflow
-dagger call -m dagger/golang --src . generate-ci --ci github export --path .
+dagger api call -m dagger/golang --src . generate-ci --ci github export --path .
 
 # Generate Jenkins pipeline
-dagger call -m dagger/golang --src . generate-ci --ci jenkins --registry-credential my-creds --git-token-credential my-token export --path .
+dagger api call -m dagger/golang --src . generate-ci --ci jenkins --registry-credential my-creds --git-token-credential my-token export --path .
 
 # Generate GitLab CI pipeline
-dagger call -m dagger/golang --src . generate-ci --ci gitlab --registry-username-var REGISTRY_USER --registry-password-var REGISTRY_PASS --git-token-var GIT_TOKEN export --path .
+dagger api call -m dagger/golang --src . generate-ci --ci gitlab --registry-username-var REGISTRY_USER --registry-password-var REGISTRY_PASS --git-token-var GIT_TOKEN export --path .
 ```

@@ -6,7 +6,7 @@ import (
 	"dagger/helm/internal/dagger"
 
 	"emperror.dev/errors"
-	"github.com/disaster37/dagger-library-go/lib/v2/helper"
+	"github.com/disaster37/dagger-library-go/lib/v3/helper"
 	"gopkg.in/yaml.v3"
 )
 

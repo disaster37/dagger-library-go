@@ -11,6 +11,6 @@ This module provides CI/CD functions for Operator SDK projects:
 ## Usage
 
 ```bash
-dagger call -m github.com/disaster37/dagger-library-go/operator-sdk build --src .
-dagger call -m github.com/disaster37/dagger-library-go/operator-sdk release --src . --version 1.0.0 ...
+dagger api call -m github.com/disaster37/dagger-library-go/operator-sdk build --src .
+dagger api call -m github.com/disaster37/dagger-library-go/operator-sdk release --src . --version 1.0.0 ...
 ```

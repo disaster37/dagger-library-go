@@ -15,7 +15,7 @@ A Dagger module that runs a **simulated Kubernetes cluster via [KWOK](https://gi
 
 ## Development
 
-After code changes, regenerate the SDK bindings with `dagger develop`, then:
+After code changes, regenerate the SDK bindings with `dagger generate`, then:
 
 ```bash
 go build ./... && go vet ./...
@@ -27,22 +27,22 @@ DAGGER_SESSION_PORT=1 DAGGER_SESSION_TOKEN=test go test ./...
 
 ## Quick start
 
-Run from the `kwok/` module directory (regenerate SDK bindings after code changes with `dagger develop`):
+Run from the `kwok/` module directory (regenerate SDK bindings after code changes with `dagger generate`):
 
 ```bash
 # Start the cluster and publish port 6443 locally (blocks; use a second shell)
-dagger call --name=itest server up
+dagger api call --name=itest server up
 
 # Engine-side kubectl (from another shell)
-dagger call --name=itest kubectl --args "get nodes"
-dagger call --name=itest kubectl --args "get pods -A"
+dagger api call --name=itest kubectl --args "get nodes"
+dagger api call --name=itest kubectl --args "get pods -A"
 
 # Local kubeconfig (works against the published port from shell 1)
-dagger call --name=itest config --local export --path ./kubeconfig.kwok
+dagger api call --name=itest config --local export --path ./kubeconfig.kwok
 kubectl --kubeconfig ./kubeconfig.kwok get nodes
 
 # Apply a manifest
-dagger call --name=itest apply --manifest "$(cat <<'EOF'
+dagger api call --name=itest apply --manifest "$(cat <<'EOF'
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -53,14 +53,14 @@ EOF
 )"
 
 # Simulated rolling update (create nginx:1.25 x3, roll to nginx:1.26, wait)
-dagger call --name=itest simulate-rolling-update \
+dagger api call --name=itest simulate-rolling-update \
   --name demo --image nginx:1.25 --replicas 3 --new-image nginx:1.26
 
 # Standalone readiness wait
-dagger call --name=itest wait-for-deployment-ready --name demo --timeout 120
+dagger api call --name=itest wait-for-deployment-ready --name demo --timeout 120
 
 # Interactive k9s
-dagger call --name=itest kns
+dagger api call --name=itest kns
 ```
 
 Expected: cluster creation logs show no binary downloads; nodes become Ready; pods transition Pending → ContainerCreating → Running during the rolling update; old pods terminate via the finalizer stages.
@@ -102,10 +102,10 @@ Expected: cluster creation logs show no binary downloads; nodes become Ready; po
 
 ## Operator-testing recipe
 
-1. Start the cluster: `dagger call --name=itest server up` (or call `server` from another module and `.Start(ctx)`).
-2. Apply CRDs/manifests: `dagger call --name=itest apply --file ./crds.yaml` (or `apply --manifest ...`).
+1. Start the cluster: `dagger api call --name=itest server up` (or call `server` from another module and `.Start(ctx)`).
+2. Apply CRDs/manifests: `dagger api call --name=itest apply --file ./crds.yaml` (or `apply --manifest ...`).
 3. Hand the kubeconfig to the operator under test: `m.Config(ctx, false)` for engine-side access, or `m.Config(ctx, true)` exported for host access through a published port.
-4. Assert with `kubectl`: `dagger call --name=itest kubectl --args "get <resource>"`, or `m.WaitForDeploymentReady(ctx, ...)`.
+4. Assert with `kubectl`: `dagger api call --name=itest kubectl --args "get <resource>"`, or `m.WaitForDeploymentReady(ctx, ...)`.
 
 ## Notes & troubleshooting
 

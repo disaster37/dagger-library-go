@@ -4,7 +4,7 @@ import (
 	"context"
 	"dagger/operator-sdk/internal/dagger"
 
-	"github.com/disaster37/dagger-library-go/lib/v2/helper"
+	"github.com/disaster37/dagger-library-go/lib/v3/helper"
 )
 
 type OperatorSdkGolang struct {
@@ -31,8 +31,8 @@ func NewGolang(
 	return &OperatorSdkGolang{
 		Src: src,
 		Golang: dag.Golang(
-			src,
 			dagger.GolangOpts{
+				Src:     src,
 				Version: version,
 				Base:    container,
 			},
@@ -89,7 +89,7 @@ func (h *OperatorSdkGolang) Test(
 			ctr = ctr.WithEnvVariable("TEST", "true").
 				WithEnvVariable("KUBEBUILDER_ASSETS", stdout)
 
-			return dag.Golang(h.Src, dagger.GolangOpts{Base: ctr})
+			return dag.Golang(dagger.GolangOpts{Src: h.Src, Base: ctr})
 		}).
 		Test(
 			dagger.GolangTestOpts{

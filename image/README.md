@@ -7,8 +7,8 @@ Dagger module for Docker image lifecycle: lint, build, push, and CI pipeline gen
 For local testing:
 
 ```bash
-dagger call -m dagger/image lint --source . --dockerfile fixtures/Dockerfile
-dagger call -m dagger/image build --source . --dockerfile fixtures/Dockerfile push --repository-name disaster37/test --registry-url ttl.sh --version 1m
+dagger api call -m dagger/image lint --source . --dockerfile fixtures/Dockerfile
+dagger api call -m dagger/image build --source . --dockerfile fixtures/Dockerfile push --repository-name disaster37/test --registry-url ttl.sh --version 1m
 ```
 
 ## Functions
@@ -45,11 +45,11 @@ Generates a CI pipeline file for GitHub Actions, Jenkins, or GitLab CI.
 
 ```bash
 # Generate GitHub Actions workflow
-dagger call -m dagger/image generate-ci --ci github --registry ghcr.io --repository myorg/myimage export --path .
+dagger api call -m dagger/image generate-ci --ci github --registry ghcr.io --repository myorg/myimage export --path .
 
 # Generate Jenkins pipeline
-dagger call -m dagger/image generate-ci --ci jenkins --registry ghcr.io --repository myorg/myimage --registry-credential my-creds --git-token-credential my-token export --path .
+dagger api call -m dagger/image generate-ci --ci jenkins --registry ghcr.io --repository myorg/myimage --registry-credential my-creds --git-token-credential my-token export --path .
 
 # Generate GitLab CI pipeline
-dagger call -m dagger/image generate-ci --ci gitlab --registry ghcr.io --repository myorg/myimage --registry-username-var REGISTRY_USER --registry-password-var REGISTRY_PASS --git-token-var GIT_TOKEN export --path .
+dagger api call -m dagger/image generate-ci --ci gitlab --registry ghcr.io --repository myorg/myimage --registry-username-var REGISTRY_USER --registry-password-var REGISTRY_PASS --git-token-var GIT_TOKEN export --path .
 ```

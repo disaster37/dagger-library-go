@@ -12,40 +12,40 @@ This module provides CI/CD functions for Go projects:
 
 **All the pipeline (lint, vulncheck, test, format, build)**
 ```bash
-dagger call -m 'github.com/disaster37/dagger-library-go/golang@2.0.18' --src . ci
+dagger api call -m 'github.com/disaster37/dagger-library-go/golang@3.0.0' --src . ci
 ```
 
 **Build only**
 ```bash
-dagger call -m 'github.com/disaster37/dagger-library-go/golang@2.0.18' --src . build
+dagger api call -m 'github.com/disaster37/dagger-library-go/golang@3.0.0' --src . build
 ```
 
 **Test only**
 ```bash
-dagger call -m 'github.com/disaster37/dagger-library-go/golang@2.0.18' --src . test
+dagger api call -m 'github.com/disaster37/dagger-library-go/golang@3.0.0' --src . test
 ```
 
 **Lint only**
 ```bash
-dagger call -m 'github.com/disaster37/dagger-library-go/golang@2.0.18' --src . lint
+dagger api call -m 'github.com/disaster37/dagger-library-go/golang@3.0.0' --src . lint
 ```
 
 **Format**
 ```bash
-dagger call -m 'github.com/disaster37/dagger-library-go/golang@2.0.18' --src . format
+dagger api call -m 'github.com/disaster37/dagger-library-go/golang@3.0.0' --src . format
 ```
 
 **Vuln check**
 ```bash
-dagger call -m 'github.com/disaster37/dagger-library-go/golang@2.0.18' --src . vulncheck
+dagger api call -m 'github.com/disaster37/dagger-library-go/golang@3.0.0' --src . vulncheck
 ```
 
 **Bench**
 ```bash
-dagger call -m 'github.com/disaster37/dagger-library-go/golang@2.0.18' --src . bench
+dagger api call -m 'github.com/disaster37/dagger-library-go/golang@3.0.0' --src . bench
 ```
 
 **Debug**
 ```bash
-dagger call -m 'github.com/disaster37/dagger-library-go/golang@2.0.18' --src . debug up
+dagger api call -m 'github.com/disaster37/dagger-library-go/golang@3.0.0' --src . debug up
 ```

@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 
-	"github.com/disaster37/dagger-library-go/lib/v2/helper"
+	"github.com/disaster37/dagger-library-go/lib/v3/helper"
 )
 
 // Lint permit to lint helm chart

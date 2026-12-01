@@ -13,7 +13,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/disaster37/dagger-library-go/lib/v2/helper"
+	"github.com/disaster37/dagger-library-go/lib/v3/helper"
 	"golang.org/x/mod/modfile"
 )
 
@@ -69,10 +69,22 @@ func New(
 	// +optional
 	version string,
 	// a path to a directory containing the source code.
-	// Defaults to the module's source directory so `dagger check` runs without arguments.
-	// +defaultPath="."
+	// When omitted, the caller's workspace is used, so `dagger check` runs
+	// against the project without arguments.
+	// +optional
 	src *dagger.Directory,
+	// The caller's workspace, auto-populated by `dagger check` and other
+	// workspace commands. Used as the source when no explicit `src` is given.
+	// +optional
+	workspace *dagger.Workspace,
 ) (*Golang, error) {
+	if src == nil {
+		if workspace == nil {
+			return nil, fmt.Errorf("no source directory: pass --src or run from a Dagger workspace")
+		}
+		src = workspace.Directory(".")
+	}
+
 	expectedVersion, err := inspectModVersion(context.Background(), src)
 	if err != nil {
 		if version != "" {

@@ -35,7 +35,7 @@ pipeline {
                     token: env.DAGGER_KUBERNETES_TOKEN,
                     provisionCli: true,
                     dynamicStages: true,
-                    command: "dagger call -m 'github.com/disaster37/dagger-library-go/helm@v2' --src . ci --ci github --version ${VERSION} --registry-username env:REGISTRY_CREDENTIAL_USR --registry-password env:REGISTRY_CREDENTIAL_PSW --git-token env:GIT_CREDENTIAL_PSW --git-repo-url ${GIT_URL} --git-branch ${BRANCH_NAME} export --path .",
+                    command: "dagger api call -m 'github.com/disaster37/dagger-library-go/helm@v2' --src . ci --ci github --version ${VERSION} --registry-username env:REGISTRY_CREDENTIAL_USR --registry-password env:REGISTRY_CREDENTIAL_PSW --git-token env:GIT_CREDENTIAL_PSW --git-repo-url ${GIT_URL} --git-branch ${BRANCH_NAME} export --path .",
                 )
             }
         }

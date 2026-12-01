@@ -1,4 +1,4 @@
-module github.com/disaster37/dagger-library-go/lib/v2
+module github.com/disaster37/dagger-library-go/lib/v3
 
 go 1.24
 

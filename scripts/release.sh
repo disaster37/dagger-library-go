@@ -20,10 +20,16 @@ for module in helm golang image operator-sdk kwok; do
     echo "$NEW_VERSION" > "$module/VERSION"
 done
 
+# Versioned modules have a VERSION file and @<version> refs in their docs.
+# git-module, k3s, codecov, test and lib/ are versionless: their published
+# version is the shared repo tag ($NEW_VERSION) and, for lib/, the subpath tag
+# lib/v$NEW_VERSION.
 for module in helm golang image operator-sdk kwok; do
-    if [ -f "$module/README.md" ]; then
-        sed -i "s/@${OLD_VERSION}/@${NEW_VERSION}/g" "$module/README.md"
-    fi
+    for doc in README.md dagger.md; do
+        if [ -f "$module/$doc" ]; then
+            sed -i "s/@${OLD_VERSION}/@${NEW_VERSION}/g" "$module/$doc"
+        fi
+    done
 done
 
 echo "Done. Review changes, then run:"
