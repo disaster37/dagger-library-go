@@ -325,10 +325,13 @@ func (g *Golang) Test(
 
 	if withGotestsum {
 		if _, err := ctr.WithExec([]string{"gotestsum", "--version"}).Sync(ctx); err != nil {
-			// Use @latest directly instead of calling the GitHub API to resolve
-			// the latest release tag. The API is rate-limited for unauthenticated
-			// calls (403 Forbidden in CI without a token).
-			ctr = ctr.WithExec(helper.ForgeCommand("go install gotest.tools/gotestsum@latest"))
+			// Pin to the latest release when the github module is reachable;
+			// fall back to @latest so `go test` still works without network access.
+			version := "latest"
+			if tag, err := dag.Github().GetLatestRelease("gotestyourself/gotestsum").Tag(ctx); err == nil {
+				version = tag
+			}
+			ctr = ctr.WithExec(helper.ForgeCommand("go install gotest.tools/gotestsum@" + version))
 		}
 		cmd = []string{"gotestsum", "--format", "testname", "--"}
 	} else {
@@ -453,11 +456,12 @@ func (g *Golang) Vulncheck(ctx context.Context) (string, error) {
 
 	ctr := g.Container
 	if _, err := ctr.WithExec([]string{"govulncheck", "--version"}).Sync(ctx); err != nil {
-		// Use @latest directly instead of calling the GitHub API to resolve the
-		// latest release tag. The API is rate-limited for unauthenticated calls
-		// (403 Forbidden in CI without a token), while `go install @latest`
-		// resolves the version through the Go module proxy without authentication.
-		ctr = ctr.WithExec([]string{"go", "install", "golang.org/x/vuln/cmd/govulncheck@latest"})
+		tag, err := dag.Github().GetLatestRelease("golang/vuln").Tag(ctx)
+		if err != nil {
+			return "", err
+		}
+
+		ctr = ctr.WithExec([]string{"go", "install", "golang.org/x/vuln/cmd/govulncheck@" + tag})
 	}
 
 	if g.Private != nil {
@@ -476,12 +480,14 @@ func (g *Golang) Lint(
 
 	ctr := g.Container
 	if _, err := ctr.WithExec([]string{"golangci-lint", "version"}).Sync(ctx); err != nil {
-		// Install the latest release using the recommended approach:
+		tag, err := dag.Github().GetLatestRelease("golangci/golangci-lint").Tag(ctx)
+		if err != nil {
+			return "", err
+		}
+
+		// Install the pinned release using the recommended approach:
 		// https://golangci-lint.run/welcome/install/
-		// Use "latest" instead of resolving the tag via the GitHub API, which
-		// is rate-limited for unauthenticated calls (403 Forbidden in CI
-		// without a token). The install script resolves "latest" itself.
-		ctr = ctr.WithExec([]string{"bash", "-c", "curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/main/install.sh | sh -s -- -b $(go env GOPATH)/bin latest"})
+		ctr = ctr.WithExec([]string{"bash", "-c", fmt.Sprintf("curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/%s/install.sh | sh -s -- -b $(go env GOPATH)/bin %s", tag, tag)})
 	}
 
 	cmd := []string{
@@ -504,11 +510,12 @@ func (g *Golang) Lint(
 func (g *Golang) Format(ctx context.Context) (*dagger.Directory, error) {
 	ctr := g.Container
 	if _, err := ctr.WithExec([]string{"gofumpt", "-version"}).Sync(ctx); err != nil {
-		// Use @latest directly instead of calling the GitHub API to resolve the
-		// latest release tag. The API is rate-limited for unauthenticated calls
-		// (403 Forbidden in CI without a token), while `go install @latest`
-		// resolves the version through the Go module proxy without authentication.
-		ctr = ctr.WithExec([]string{"go", "install", "mvdan.cc/gofumpt@latest"})
+		tag, err := dag.Github().GetLatestRelease("mvdan/gofumpt").Tag(ctx)
+		if err != nil {
+			return nil, err
+		}
+
+		ctr = ctr.WithExec([]string{"go", "install", "mvdan.cc/gofumpt@" + tag})
 	}
 
 	cmd := []string{"gofumpt", "-w", "-d", "."}
