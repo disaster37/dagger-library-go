@@ -433,12 +433,11 @@ func (g *Golang) Vulncheck(ctx context.Context) (string, error) {
 
 	ctr := g.Container
 	if _, err := ctr.WithExec([]string{"govulncheck", "--version"}).Sync(ctx); err != nil {
-		tag, err := dag.Github().GetLatestRelease("golang/vuln").Tag(ctx)
-		if err != nil {
-			return "", err
-		}
-
-		ctr = ctr.WithExec([]string{"go", "install", "golang.org/x/vuln/cmd/govulncheck@" + tag})
+		// Use @latest directly instead of calling the GitHub API to resolve the
+		// latest release tag. The API is rate-limited (403 Forbidden) for
+		// unauthenticated CI runs, while `go install @latest` resolves through
+		// the Go module proxy without authentication.
+		ctr = ctr.WithExec([]string{"go", "install", "golang.org/x/vuln/cmd/govulncheck@latest"})
 	}
 
 	if g.Private != nil {
@@ -457,12 +456,9 @@ func (g *Golang) Lint(
 
 	ctr := g.Container
 	if _, err := ctr.WithExec([]string{"golangci-lint", "version"}).Sync(ctx); err != nil {
-		tag, err := dag.Github().GetLatestRelease("golangci/golangci-lint").Tag(ctx)
-		if err != nil {
-			return "", err
-		}
-
 		// Install using the recommended approach: https://golangci-lint.run/welcome/install/
+		// Use "latest" instead of resolving the tag via the GitHub API, which
+		// is rate-limited (403 Forbidden) for unauthenticated CI runs.
 		cmd := []string{
 			"curl",
 			"-sSfL",
@@ -473,7 +469,7 @@ func (g *Golang) Lint(
 			"--",
 			"-b",
 			"$(go env GOPATH)/bin",
-			tag,
+			"latest",
 		}
 		ctr = ctr.WithExec([]string{"bash", "-c", strings.Join(cmd, " ")})
 	}
@@ -498,12 +494,11 @@ func (g *Golang) Lint(
 func (g *Golang) Format(ctx context.Context) (*dagger.Directory, error) {
 	ctr := g.Container
 	if _, err := ctr.WithExec([]string{"gofumpt", "-version"}).Sync(ctx); err != nil {
-		tag, err := dag.Github().GetLatestRelease("mvdan/gofumpt").Tag(ctx)
-		if err != nil {
-			return nil, err
-		}
-
-		ctr = ctr.WithExec([]string{"go", "install", "mvdan.cc/gofumpt@" + tag})
+		// Use @latest directly instead of calling the GitHub API to resolve the
+		// latest release tag. The API is rate-limited (403 Forbidden) for
+		// unauthenticated CI runs, while `go install @latest` resolves through
+		// the Go module proxy without authentication.
+		ctr = ctr.WithExec([]string{"go", "install", "mvdan.cc/gofumpt@latest"})
 	}
 
 	cmd := []string{"gofumpt", "-w", "-d", "."}
