@@ -30,6 +30,35 @@ Runs lint, test, and build as a single CI entrypoint.
 | `arch` | — | Target arch |
 | `ldflags` | `["-s", "-w"]` | Linker flags |
 
+### `Gosec` — SAST scan (opt-in)
+
+Scans the Go source with the exact pinned gosec release
+(`github.com/securego/gosec/v2/cmd/gosec@v2.30.0`, installed with
+`GOTOOLCHAIN=local`; requires a Go toolchain >= 1.26). The source is
+re-mounted read-only and `GOFLAGS=-mod=readonly` makes the loader fail rather
+than update `go.mod`/`go.sum`.
+
+| Arg | Default | Description |
+|-----|---------|-------------|
+| `timeout` | `600` | Overall deadline in seconds, valid range 1..3600 (coreutils `timeout` wrapper). |
+
+Returns `ScanResult { Report, Findings }`: `Findings == true` means issues
+were found (not an error — gate explicitly); a non-nil error means the scan
+did not complete (install failure, timeout, loader errors, malformed report).
+The normalized report keeps only `rule_id`, `file`, `line`, `column`,
+`severity`, `confidence`; source excerpts and suppressed issues are dropped.
+
+```bash
+dagger api call -m /path/to/dagger-library-go/golang \
+  --src /path/to/source gosec --timeout 600 \
+  report --output=/tmp/gosec.json
+```
+
+Pin evidence (2026-12-24): `go mod download -json github.com/securego/gosec/v2@v2.30.0`
+→ Sum `h1:67aF6LHa7SAL6QEc4es857GrXTT50gUqmrl0XPhtDx0=`,
+GoModSum `h1:qQn/kd9spDGy4yCVezLnzPkUuHPhm6jiIcBANad01Sw=`, origin commit
+`5eb1d104ef85ff2c905c877eb600e8c1dee33a22` (tag v2.30.0).
+
 ### `GenerateCi` — Generate CI pipeline files
 
 Generates a CI pipeline file for GitHub Actions, Jenkins, or GitLab CI.
