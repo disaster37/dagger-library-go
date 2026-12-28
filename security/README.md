@@ -50,6 +50,21 @@ dagger api call -m /path/to/dagger-library-go/security \
   `commit`.
 - Source files must be world-readable for the non-root scan user.
 
+## `CheckGitleaks` — Dagger check
+
+`CheckGitleaks` is a zero-input `// +check` wrapper around `Gitleaks`. It scans
+only the working tree with bundled rules and a 600-second deadline. Operational
+errors are returned unchanged; a completed scan with findings returns a generic
+check error without report content.
+
+```bash
+dagger check -l
+dagger check
+```
+
+The check is eligible because `New` accepts `+defaultPath="."`. Use `Gitleaks`
+directly when a normalized report or a local-history scan is required.
+
 ## `Semgrep`
 
 ```bash

@@ -16,7 +16,7 @@ dagger call -m github.com/disaster37/dagger-library-go/golang@2.0.18 --src . ci 
 |-----|----------|---------|-------------|
 | `base` | no | auto (from go.mod) | Custom Go container |
 | `version` | no | auto | Go version when no go.mod |
-| `src` | yes | — | Source directory |
+| `src` | no | caller's current directory | Source directory (`+defaultPath="."`), required only when it differs from the workspace |
 
 ### `Ci` — Full CI pipeline
 
@@ -58,6 +58,22 @@ Pin evidence (2026-12-24): `go mod download -json github.com/securego/gosec/v2@v
 → Sum `h1:67aF6LHa7SAL6QEc4es857GrXTT50gUqmrl0XPhtDx0=`,
 GoModSum `h1:qQn/kd9spDGy4yCVezLnzPkUuHPhm6jiIcBANad01Sw=`, origin commit
 `5eb1d104ef85ff2c905c877eb600e8c1dee33a22` (tag v2.30.0).
+
+### `CheckGosec` — Dagger check
+
+`CheckGosec` is a zero-input `// +check` wrapper around `Gosec`. It uses the
+same 600-second deadline, returns operational errors unchanged, and returns a
+generic error when a completed scan reports findings. Check errors never
+include report content.
+
+```bash
+dagger check -l
+dagger check
+```
+
+The check is eligible because `New` now accepts `src` with
+`+defaultPath="."`. Existing callers that pass `src` explicitly are unchanged.
+Use `Gosec` directly when a normalized report is required.
 
 ### `GenerateCi` — Generate CI pipeline files
 

@@ -136,3 +136,12 @@ func NormalizeSemgrepReport(raw []byte) ([]byte, bool, error) {
 	}
 	return normalized, len(out) > 0, nil
 }
+
+// CheckFindings converts a completed scan's Findings flag into a check result.
+// The error deliberately carries no report content or scanner metadata.
+func CheckFindings(findings bool) error {
+	if findings {
+		return errors.New("findings detected")
+	}
+	return nil
+}
